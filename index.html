@@ -3,39 +3,209 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAIM H4CKS</title>
+<title>SAIM H4CKS Dashboard</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
   background: #090914;
   color: white;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   text-align: center;
-  padding: 25px;
+  padding: 20px;
 }
+
 h1 { color: #b44cff; }
+
 .card {
   background: #19192b;
-  padding: 20px;
+  padding: 22px;
   border-radius: 15px;
-  margin: 15px auto;
-  max-width: 400px;
+  margin: 16px auto;
+  max-width: 440px;
+  border: 1px solid #343451;
 }
+
+.status {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffc94a;
+}
+
 button {
-  padding: 12px 20px;
+  padding: 12px 17px;
   margin: 5px;
   border: 0;
   border-radius: 8px;
   color: white;
   background: #703cff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #555;
+  background: #090914;
+  color: white;
+}
+
+#logs {
+  background: #08080e;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 70px;
+  font-size: 12px;
+  color: #9cffad;
+}
+
+.small {
+  color: #aaa;
+  font-size: 13px;
 }
 </style>
 </head>
+
 <body>
+
 <h1>👑 SAIM H4CKS</h1>
+<p class="small">Python Demo Control Panel</p>
+
 <div class="card">
-<h2>Python Dashboard</h2>
-<p>Website Status: Online</p>
-<p>Dashboard Ready</p>
+  <h2>Server Status</h2>
+  <p id="serverStatus" class="status">Checking...</p>
+  <p id="connection">Connecting to API...</p>
+  <button onclick="checkStatus()">Refresh Status</button>
 </div>
+
+<div class="card">
+  <h2>Control Panel</h2>
+
+  <input
+    id="token"
+    type="password"
+    placeholder="Enter Control Token"
+    autocomplete="off"
+  >
+
+  <button onclick="control('start')">Start</button>
+  <button onclick="control('stop')">Stop</button>
+  <button onclick="control('restart')">Restart</button>
+
+  <p id="message" class="small">
+    Enter your private token to control the demo.
+  </p>
+</div>
+
+<div class="card">
+  <h2>Live Logs</h2>
+  <button onclick="loadLogs()">Refresh Logs</button>
+  <pre id="logs">Logs will appear here.</pre>
+</div>
+
+<p class="small">© 2026 SAIM H4CKS</p>
+
+<script>
+const API = "https://saim-python-demo.onrender.com";
+
+async function checkStatus() {
+  const status = document.getElementById("serverStatus");
+  const connection = document.getElementById("connection");
+
+  try {
+    const response = await fetch(API + "/api/status");
+    if (!response.ok) throw new Error("API error");
+
+    const data = await response.json();
+
+    status.textContent = data.status.toUpperCase();
+    status.style.color =
+      data.status === "running" ? "#65ff8b" : "#ffc94a";
+
+    connection.textContent = "API Connected";
+  } catch (error) {
+    status.textContent = "OFFLINE";
+    status.style.color = "#ff6262";
+    connection.textContent = "API connection failed";
+  }
+}
+
+async function control(action) {
+  const token = document.getElementById("token").value;
+  const message = document.getElementById("message");
+
+  if (!token) {
+    message.textContent = "Please enter your Control Token.";
+    return;
+  }
+
+  message.textContent = "Sending request...";
+
+  try {
+    const response = await fetch(API + "/api/" + action, {
+      method: "POST",
+      headers: {
+        "X-Control-Token": token
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    message.textContent = data.status || "Request completed";
+    checkStatus();
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  }
+}
+
+async function loadLogs() {
+  const token = document.getElementById("token").value;
+  const logs = document.getElementById("logs");
+
+  if (!token) {
+    logs.textContent = "Enter your Control Token first.";
+    return;
+  }
+
+  try {
+    const response = await fetch(API + "/api/logs", {
+      headers: {
+        "X-Control-Token": token
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to load logs");
+    }
+
+    logs.textContent = data.logs.join("\n") || "No logs yet.";
+
+  } catch (error) {
+    logs.textContent = "Error: " + error.message;
+  }
+}
+
+checkStatus();
+setInterval(checkStatus, 15000);
+</script>
+
 </body>
-  </html>
+</html>
