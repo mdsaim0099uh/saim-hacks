@@ -2,7 +2,7 @@
 """
 BR BR RANK GLORY — Non-Active & Fast Guest Account Generator
 Integrated from Guest Generator reference for BR Web System.
-Default: 4 accounts, REX prefix, Non-Active mode.
+Default: 4 accounts, SAIM prefix, Non-Active mode.
 """
 
 import hmac
@@ -61,8 +61,8 @@ class Config:
     }
 
     BRAND = "BR"
-    PASSWORD_PREFIX = "REX"
-    NICK_PREFIX = "REX"
+    PASSWORD_PREFIX = "SAIM"
+    NICK_PREFIX = "SAIM"
 
 
 # Regional IP pools for authentic MajorLogin registration
@@ -242,8 +242,8 @@ def _save_device_entry(uid_key: str, device_id: str, client_ip: str, dev_tuple: 
         pass
 
 
-def generate_random_name(prefix: str = "REX") -> str:
-    clean_pfx = (prefix or "REX").strip().rstrip("_")
+def generate_random_name(prefix: str = "SAIM") -> str:
+    clean_pfx = (prefix or "SAIM").strip().rstrip("_")
     sup = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
     suffix = "".join([str(__import__("random").randint(0,9)) for _ in range(7)]).translate(sup)
     return f"{clean_pfx}{suffix}"
@@ -927,7 +927,7 @@ if __name__ == "__main__":
     print("=" * 60)
     def _print_cb(msg):
         print(f"[*] {msg}")
-    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="REX", callback=_print_cb)
+    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="SAIM", callback=_print_cb)
     print(f"\nCompleted! Generated {len(res)} accounts.")
     for r in res:
         print(f"UID: {r['uid']} | Password: {r['password']} | Name: {r['name']}")
